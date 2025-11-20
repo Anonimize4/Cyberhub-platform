@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+
+{% block title %}Share Your Knowledge - Cyberhub{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title text-primary mb-0">
+                        <i class="fas fa-plus me-2"></i>Share Your Knowledge
+                    </h2>
+                </div>
+                <div class="card-body">
+                    <p class="text-secondary mb-4">
+                        Contribute to the cybersecurity community by sharing your writeups, tutorials, research, or tools.
+                        Help others learn and grow in the field of cybersecurity.
+                    </p>
+
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.title.id_for_label }}" class="form-label">Title *</label>
+                                {{ form.title }}
+                                {% if form.title.errors %}
+                                    <div class="text-danger mt-1">{{ form.title.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.content_type.id_for_label }}" class="form-label">Content Type *</label>
+                                {{ form.content_type }}
+                                {% if form.content_type.errors %}
+                                    <div class="text-danger mt-1">{{ form.content_type.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.description.id_for_label }}" class="form-label">Description</label>
+                            {{ form.description }}
+                            {% if form.description.errors %}
+                                <div class="text-danger mt-1">{{ form.description.errors.0 }}</div>
+                            {% endif %}
+                            <div class="form-text">Brief summary of your content (optional)</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.content.id_for_label }}" class="form-label">Content *</label>
+                            {{ form.content }}
+                            {% if form.content.errors %}
+                                <div class="text-danger mt-1">{{ form.content.errors.0 }}</div>
+                            {% endif %}
+                            <div class="form-text">Write your tutorial, writeup, article, or research notes here</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.tags.id_for_label }}" class="form-label">Tags</label>
+                            {{ form.tags }}
+                            {% if form.tags.errors %}
+                                <div class="text-danger mt-1">{{ form.tags.errors.0 }}</div>
+                            {% endif %}
+                            <div class="form-text">Separate tags with commas (e.g., CTF, Web Security, Python)</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.file.id_for_label }}" class="form-label">Attachment</label>
+                            {{ form.file }}
+                            {% if form.file.errors %}
+                                <div class="text-danger mt-1">{{ form.file.errors.0 }}</div>
+                            {% endif %}
+                            <div class="form-text">Optional file attachment (PDF, image, code file, etc.)</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <div class="form-check">
+                                {{ form.is_public }}
+                                <label class="form-check-label" for="{{ form.is_public.id_for_label }}">
+                                    Make this content public
+                                </label>
+                            </div>
+                            {% if form.is_public.errors %}
+                                <div class="text-danger mt-1">{{ form.is_public.errors.0 }}</div>
+                            {% endif %}
+                            <div class="form-text">Uncheck to keep it private (only you can see it)</div>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-cyber">
+                                <i class="fas fa-paper-plane me-2"></i>Share Content
+                            </button>
+                            <a href="{% url 'user_content_home' %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left me-2"></i>Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card mt-4">
+                <div class="card-body">
+                    <h5 class="card-title text-info">
+                        <i class="fas fa-lightbulb me-2"></i>Tips for Great Content
+                    </h5>
+                    <ul class="mb-0 text-secondary">
+                        <li>Be specific and detailed in your explanations</li>
+                        <li>Include code examples, screenshots, or diagrams when helpful</li>
+                        <li>Use clear headings and structure your content well</li>
+                        <li>Add relevant tags to help others find your content</li>
+                        <li>Share your unique perspective and experiences</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

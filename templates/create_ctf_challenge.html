@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+
+{% block title %}Create CTF Challenge - Admin{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title text-primary mb-0">
+                        <i class="fas fa-puzzle-piece me-2"></i>Create CTF Challenge
+                    </h2>
+                </div>
+                <div class="card-body">
+                    <p class="text-secondary mb-4">
+                        Add a new challenge to the CTF competition.
+                    </p>
+
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+
+                        <div class="row">
+                            <div class="col-md-8 mb-3">
+                                <label for="{{ form.title.id_for_label }}" class="form-label">Challenge Title *</label>
+                                {{ form.title }}
+                                {% if form.title.errors %}
+                                    <div class="text-danger mt-1">{{ form.title.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+
+                            <div class="col-md-4 mb-3">
+                                <label for="{{ form.challenge_type.id_for_label }}" class="form-label">Type *</label>
+                                {{ form.challenge_type }}
+                                {% if form.challenge_type.errors %}
+                                    <div class="text-danger mt-1">{{ form.challenge_type.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.description.id_for_label }}" class="form-label">Description *</label>
+                            {{ form.description }}
+                            {% if form.description.errors %}
+                                <div class="text-danger mt-1">{{ form.description.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label for="{{ form.difficulty.id_for_label }}" class="form-label">Difficulty *</label>
+                                {{ form.difficulty }}
+                                {% if form.difficulty.errors %}
+                                    <div class="text-danger mt-1">{{ form.difficulty.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+
+                            <div class="col-md-4 mb-3">
+                                <label for="{{ form.points.id_for_label }}" class="form-label">Points *</label>
+                                {{ form.points }}
+                                {% if form.points.errors %}
+                                    <div class="text-danger mt-1">{{ form.points.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+
+                            <div class="col-md-4 mb-3">
+                                <label for="{{ form.max_attempts.id_for_label }}" class="form-label">Max Attempts</label>
+                                {{ form.max_attempts }}
+                                {% if form.max_attempts.errors %}
+                                    <div class="text-danger mt-1">{{ form.max_attempts.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.flag.id_for_label }}" class="form-label">Flag *</label>
+                            {{ form.flag }}
+                            {% if form.flag.errors %}
+                                <div class="text-danger mt-1">{{ form.flag.errors.0 }}</div>
+                            {% endif %}
+                            <div class="form-text">The correct flag for this challenge</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.hints.id_for_label }}" class="form-label">Hints</label>
+                            {{ form.hints }}
+                            {% if form.hints.errors %}
+                                <div class="text-danger mt-1">{{ form.hints.errors.0 }}</div>
+                            {% endif %}
+                            <div class="form-text">Optional hints for participants</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.files.id_for_label }}" class="form-label">Attachment Files</label>
+                            {{ form.files }}
+                            {% if form.files.errors %}
+                                <div class="text-danger mt-1">{{ form.files.errors.0 }}</div>
+                            {% endif %}
+                            <div class="form-text">Upload any files needed for the challenge</div>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-cyber">
+                                <i class="fas fa-plus me-2"></i>Create Challenge
+                            </button>
+                            <a href="{% url 'ctf_challenges' competition.id %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left me-2"></i>Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

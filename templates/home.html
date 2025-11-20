@@ -1,0 +1,179 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Home - Cyberhub{% endblock %}
+
+{% block content %}
+<section class="hero-content">
+    <h1 class="hero-title">BDU CyberSec Club</h1>
+    <p class="hero-subtitle">Bahir Dar University Cybersecurity Club Management Platform. Digitalizing operations for membership, events, training, research, and community engagement in cybersecurity excellence.</p>
+    {% if not user.is_authenticated %}
+    <div class="hero-buttons">
+        <a href="{% url 'register' %}" class="btn btn-cyber btn-lg">Join BDU CyberSec</a>
+        <a href="{% url 'login' %}" class="btn btn-outline-primary btn-lg">Member Login</a>
+    </div>
+    {% else %}
+    <div class="hero-buttons">
+        <a href="{% url 'ctf_competitions' %}" class="btn btn-cyber btn-lg">CTF Challenges</a>
+        <a href="{% url 'training_programs' %}" class="btn btn-info btn-lg">Training</a>
+        <a href="{% url 'forum_home' %}" class="btn btn-success btn-lg">Community</a>
+    </div>
+    {% endif %}
+</section>
+
+<div class="stats-section">
+    <div class="stat-item fade-in">
+        <div class="stat-number">{{ total_members }}</div>
+        <h5>Cyber Warriors</h5>
+        <p class="text-secondary">Active cybersecurity professionals</p>
+    </div>
+    <div class="stat-item slide-in-left">
+        <div class="stat-number">{{ upcoming_events|length }}</div>
+        <h5>Events & Competitions</h5>
+        <p class="text-secondary">Workshops, CTFs, and conferences</p>
+    </div>
+    <div class="stat-item slide-in-right">
+        <div class="stat-number">∞</div>
+        <h5>Learning Resources</h5>
+        <p class="text-secondary">Training programs & documentation</p>
+    </div>
+    <div class="stat-item fade-in">
+        <div class="stat-number">AI</div>
+        <h5>Powered Platform</h5>
+        <p class="text-secondary">AI-enhanced cybersecurity learning</p>
+    </div>
+</div>
+
+<section class="community-section">
+    <h2 class="section-title neon-text">🚀 Join the Ultimate Cybersecurity Community</h2>
+    <p class="section-description">
+        Cyberhub is Ethiopia's premier cybersecurity platform offering CTF competitions, training programs,
+        research opportunities, and networking with industry professionals. Level up your skills and
+        become part of the cyber defense force!
+    </p>
+    
+    <div class="community-stats">
+        <div class="community-stat">
+            <div class="stat-number">500+</div>
+            <h6>Cyber Warriors</h6>
+        </div>
+        <div class="community-stat">
+            <div class="stat-number">50+</div>
+            <h6>CTF Challenges</h6>
+        </div>
+        <div class="community-stat">
+            <div class="stat-number">KSH 1M+</div>
+            <h6>Prize Pool</h6>
+        </div>
+        <div class="community-stat">
+            <div class="stat-number">24/7</div>
+            <h6>Support</h6>
+        </div>
+    </div>
+    
+    <div class="cta-buttons">
+        <a href="{% url 'register' %}" class="btn btn-cyber btn-lg">
+            <i class="fas fa-rocket me-2"></i>Start Your Journey
+        </a>
+        <a href="{% url 'about' %}" class="btn btn-outline-primary btn-lg">
+            <i class="fas fa-info-circle me-2"></i>Learn More
+        </a>
+    </div>
+</section>
+
+<section class="marquee-section" aria-label="Community members showcase">
+    <div class="marquee-header">
+        <h2 class="section-title neon-text">Our Community Members</h2>
+        <p class="text-secondary">Meet the talented individuals who make up our cybersecurity community</p>
+    </div>
+    <div class="marquee-track" aria-label="Scrolling gallery of community member photos">
+        <img src="{% static 'images/cyber.jpg' %}" alt="Cyber Warrior 1" class="cyber-image" loading="lazy">
+        <img src="{% static 'images/cyber1.jpg' %}" alt="Cyber Warrior 2" class="cyber-image" loading="lazy">
+        <img src="{% static 'images/cyber2.jpg' %}" alt="Cyber Warrior 3" class="cyber-image" loading="lazy">
+        <img src="{% static 'images/cyber3.jpg' %}" alt="Cyber Warrior 4" class="cyber-image" loading="lazy">
+        <img src="{% static 'images/cyber4.jpg' %}" alt="Cyber Warrior 5" class="cyber-image" loading="lazy">
+        <img src="{% static 'images/cyber5.jpg' %}" alt="Cyber Warrior 6" class="cyber-image" loading="lazy">
+        <img src="{% static 'images/cyber6.jpg' %}" alt="Cyber Warrior 7" class="cyber-image" loading="lazy">
+        <img src="{% static 'images/cyber7.jpg' %}" alt="Cyber Warrior 8" class="cyber-image" loading="lazy">
+        <img src="{% static 'images/cyber8.jpg' %}" alt="Cyber Warrior 9" class="cyber-image" loading="lazy">
+        <img src="{% static 'images/cyber9.jpg' %}" alt="Cyber Warrior 10" class="cyber-image" loading="lazy">
+        <!-- Duplicate images for seamless loop -->
+        <img src="{% static 'images/cyber.jpg' %}" alt="Cyber Warrior 1" class="cyber-image" loading="lazy">
+        <img src="{% static 'images/cyber1.jpg' %}" alt="Cyber Warrior 2" class="cyber-image" loading="lazy">
+        <img src="{% static 'images/cyber2.jpg' %}" alt="Cyber Warrior 3" class="cyber-image" loading="lazy">
+        <img src="{% static 'images/cyber3.jpg' %}" alt="Cyber Warrior 4" class="cyber-image" loading="lazy">
+        <img src="{% static 'images/cyber4.jpg' %}" alt="Cyber Warrior 5" class="cyber-image" loading="lazy">
+        <img src="{% static 'images/cyber5.jpg' %}" alt="Cyber Warrior 6" class="cyber-image" loading="lazy">
+        <img src="{% static 'images/cyber6.jpg' %}" alt="Cyber Warrior 7" class="cyber-image" loading="lazy">
+        <img src="{% static 'images/cyber7.jpg' %}" alt="Cyber Warrior 8" class="cyber-image" loading="lazy">
+        <img src="{% static 'images/cyber8.jpg' %}" alt="Cyber Warrior 9" class="cyber-image" loading="lazy">
+        <img src="{% static 'images/cyber9.jpg' %}" alt="Cyber Warrior 10" class="cyber-image" loading="lazy">
+    </div>
+</section>
+
+<div class="content-grid">
+    <div class="missions-section slide-in-left">
+        <h3 class="content-title"><i class="fas fa-calendar-alt me-2"></i>Active Missions</h3>
+        {% if upcoming_events %}
+        <div class="missions-list">
+            {% for event in upcoming_events %}
+            <div class="mission-item">
+                <div class="mission-content">
+                    <h6 class="mission-title text-primary">{{ event.title }}</h6>
+                    <p class="mission-description text-secondary">{{ event.description|truncatechars:120 }}</p>
+                    <small class="mission-meta">
+                        <i class="fas fa-tag me-1"></i>{{ event.category|title }} •
+                        <i class="fas fa-map-marker-alt me-1"></i>{{ event.location|default:"Virtual" }}
+                    </small>
+                </div>
+                <small class="mission-date text-info fw-bold">{{ event.date|date:"M d, H:i" }}</small>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="fas fa-inbox fa-3x text-secondary mb-3"></i>
+            <p class="text-muted">No active missions at this time.</p>
+            <p class="text-secondary">Check back soon for new challenges!</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="hub-section slide-in-right">
+        <h3 class="content-title"><i class="fas fa-terminal me-2"></i>Platform Hub</h3>
+        {% if user.is_authenticated %}
+        <div class="hub-grid">
+            <a href="{% url 'ctf_competitions' %}" class="hub-btn btn-outline-primary">
+                <i class="fas fa-trophy"></i>CTF
+            </a>
+            <a href="{% url 'training_programs' %}" class="hub-btn btn-outline-success">
+                <i class="fas fa-graduation-cap"></i>Training
+            </a>
+            <a href="{% url 'forum_home' %}" class="hub-btn btn-outline-info">
+                <i class="fas fa-comments"></i>Forum
+            </a>
+            <a href="{% url 'resources' %}" class="hub-btn btn-outline-warning">
+                <i class="fas fa-tools"></i>Resources
+            </a>
+            <a href="{% url 'research_projects' %}" class="hub-btn btn-outline-secondary">
+                <i class="fas fa-flask"></i>Research
+            </a>
+            <a href="{% url 'blog_home' %}" class="hub-btn btn-outline-dark">
+                <i class="fas fa-blog"></i>Blog
+            </a>
+        </div>
+        {% else %}
+        <div class="auth-buttons">
+            <a href="{% url 'register' %}" class="btn btn-cyber">
+                <i class="fas fa-user-plus me-2"></i>Join Cyberhub
+            </a>
+            <a href="{% url 'login' %}" class="btn btn-outline-primary">
+                <i class="fas fa-sign-in-alt me-2"></i>Member Login
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+
+{% endblock %}

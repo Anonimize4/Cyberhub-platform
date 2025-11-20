@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+
+{% block title %}Reject Member Application{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title"><i class="fas fa-user-times me-2"></i>Reject Member Application</h3>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-warning">
+                        <strong>Applicant:</strong> {{ member.user.get_full_name }}<br>
+                        <strong>Student ID:</strong> {{ member.student_id }}<br>
+                        <strong>Department:</strong> {{ member.department }}
+                    </div>
+
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label for="rejection_reason" class="form-label">Rejection Reason (Optional)</label>
+                            <textarea
+                                name="rejection_reason"
+                                id="rejection_reason"
+                                class="form-control"
+                                rows="4"
+                                placeholder="Please provide a reason for rejection..."
+                                style="color: #ffffff !important; background: rgba(20, 20, 20, 0.8) !important;"
+                            ></textarea>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-danger">
+                                <i class="fas fa-times me-2"></i>Confirm Rejection
+                            </button>
+                            <a href="{% url 'manage_members' %}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left me-2"></i>Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

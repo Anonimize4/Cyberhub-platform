@@ -1,0 +1,340 @@
+{% extends 'base.html' %}
+{% load form_filters %}
+
+{% block title %}{{ competition.title }} - CTF Competition{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-12 mb-4">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <h1 class="neon-text mb-2">{{ competition.title }}</h1>
+                    <p class="text-secondary mb-2">{{ competition.description }}</p>
+                    <div class="mb-3">
+                        <span class="badge bg-primary me-2">{{ competition.get_competition_type_display }}</span>
+                        {% if competition.status == 'active' %}
+                        <span class="badge bg-success">{{ competition.get_status_display }}</span>
+                        {% elif competition.status == 'upcoming' %}
+                        <span class="badge bg-warning">{{ competition.get_status_display }}</span>
+                        {% else %}
+                        <span class="badge bg-secondary">{{ competition.get_status_display }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+                {% if user.is_authenticated and can_register %}
+                <form method="post" action="{% url 'register_for_ctf' competition.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-cyber btn-lg">
+                        <i class="fas fa-rocket me-2"></i>Join Competition
+                    </button>
+                </form>
+                {% elif user.is_authenticated and is_registered %}
+                <div class="text-success">
+                    <i class="fas fa-check-circle me-2"></i>You are registered for this competition
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Competition Info -->
+        <div class="col-lg-8 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title text-primary">
+                        <i class="fas fa-info-circle me-2"></i>Competition Details
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h6 class="text-primary">Timeline</h6>
+                            <p class="mb-1">
+                                <i class="fas fa-calendar-plus me-2"></i>
+                                <strong>Start:</strong> {{ competition.start_date|date:"F d, Y H:i" }}
+                                {% if competition.status == 'upcoming' %}
+                                <br><small class="countdown-timer text-info" 
+                                          data-countdown="{{ competition.start_date|date:'c' }}" 
+                                          data-type="start" 
+                                          data-competition-id="{{ competition.id }}">
+                                    Loading countdown...
+                                </small>
+                                {% endif %}
+                            </p>
+                            <p class="mb-1">
+                                <i class="fas fa-calendar-check me-2"></i>
+                                <strong>End:</strong> {{ competition.end_date|date:"F d, Y H:i" }}
+                                {% if competition.status == 'active' %}
+                                <br><small class="countdown-timer text-warning" 
+                                          data-countdown="{{ competition.end_date|date:'c' }}" 
+                                          data-type="end" 
+                                          data-competition-id="{{ competition.id }}">
+                                    Loading countdown...
+                                </small>
+                                {% endif %}
+                            </p>
+                            {% if competition.registration_deadline %}
+                            <p class="mb-0">
+                                <i class="fas fa-clock me-2"></i>
+                                <strong>Registration Deadline:</strong> {{ competition.registration_deadline|date:"F d, Y H:i" }}
+                                {% if competition.is_registration_open %}
+                                <br><small class="countdown-timer text-muted" 
+                                          data-countdown="{{ competition.registration_deadline|date:'c' }}" 
+                                          data-type="registration" 
+                                          data-competition-id="{{ competition.id }}">
+                                    Loading countdown...
+                                </small>
+                                {% endif %}
+                            </p>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-primary">Competition Info</h6>
+                            <p class="mb-1">
+                                <i class="fas fa-users me-2"></i>
+                                <strong>Max Participants:</strong> {{ competition.max_participants|default:"Unlimited" }}
+                            </p>
+                            {% if competition.teams_allowed %}
+                            <p class="mb-1">
+                                <i class="fas fa-users-cog me-2"></i>
+                                <strong>Team Size:</strong> {{ competition.max_team_size }}
+                            </p>
+                            {% endif %}
+                            <p class="mb-1">
+                                <i class="fas fa-dollar-sign me-2"></i>
+                                <strong>Entry Fee:</strong> ${{ competition.entry_fee }}
+                            </p>
+                            <p class="mb-0">
+                                <i class="fas fa-trophy me-2"></i>
+                                <strong>Prize Pool:</strong> ${{ competition.total_prize_pool }}
+                            </p>
+                        </div>
+                    </div>
+
+                    {% if competition.rules %}
+                    <div class="mb-4">
+                        <h6 class="text-primary">Rules</h6>
+                        <div class="text-secondary">{{ competition.rules|safe }}</div>
+                    </div>
+                    {% endif %}
+
+                    {% if competition.format_details %}
+                    <div class="mb-4">
+                        <h6 class="text-primary">Format Details</h6>
+                        <div class="text-secondary">{{ competition.format_details|safe }}</div>
+                    </div>
+                    {% endif %}
+
+                    {% if competition.requirements %}
+                    <div class="mb-4">
+                        <h6 class="text-primary">Requirements</h6>
+                        <div class="text-secondary">{{ competition.requirements|safe }}</div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Announcements -->
+            {% if announcements %}
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="card-title text-primary">
+                        <i class="fas fa-bullhorn me-2"></i>Announcements
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% for announcement in announcements %}
+                    <div class="announcement mb-3 p-3 border-start border-primary border-4">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h6 class="text-primary mb-0">{{ announcement.title }}</h6>
+                            <small class="text-muted">{{ announcement.created_at|date:"M d, H:i" }}</small>
+                        </div>
+                        <div class="text-secondary">{{ announcement.content|safe }}</div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <!-- Leaderboard -->
+            {% if leaderboard %}
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title text-primary">
+                        <i class="fas fa-trophy me-2"></i>Leaderboard
+                    </h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="list-group list-group-flush">
+                        {% for entry in leaderboard %}
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                {% if forloop.counter == 1 %}
+                                <span class="badge bg-warning me-2">#{{ entry.rank }}</span>
+                                {% elif forloop.counter == 2 %}
+                                <span class="badge bg-secondary me-2">#{{ entry.rank }}</span>
+                                {% elif forloop.counter == 3 %}
+                                <span class="badge bg-danger me-2">#{{ entry.rank }}</span>
+                                {% else %}
+                                <span class="badge bg-light text-dark me-2">#{{ entry.rank }}</span>
+                                {% endif %}
+                                <strong>{{ entry.user.get_full_name }}</strong>
+                                {% if entry.team_name %}
+                                <br><small class="text-muted">{{ entry.team_name }}</small>
+                                {% endif %}
+                            </div>
+                            <span class="badge bg-primary">{{ entry.score }} pts</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Quick Actions -->
+            {% if user.is_authenticated and is_registered %}
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title text-primary">
+                        <i class="fas fa-play me-2"></i>Quick Actions
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if competition.is_live %}
+                    <a href="{% url 'ctf_challenges' competition.id %}" class="btn btn-cyber btn-sm w-100 mb-2">
+                        <i class="fas fa-terminal me-2"></i>View Challenges
+                    </a>
+                    {% endif %}
+                    <a href="{% url 'ctf_leaderboard' competition.id %}" class="btn btn-outline-primary btn-sm w-100 mb-2">
+                        <i class="fas fa-chart-line me-2"></i>Full Leaderboard
+                    </a>
+                    <button class="btn btn-outline-info btn-sm w-100">
+                        <i class="fas fa-users me-2"></i>Team Management
+                    </button>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+<style>
+/* Countdown Timer Styles */
+.countdown-timer {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    font-weight: 600;
+    font-size: 0.875rem;
+    text-shadow: 0 0 5px currentColor;
+    animation: pulse-glow 2s infinite;
+    display: inline-block;
+    transition: all 0.3s ease;
+    letter-spacing: 0.5px;
+    line-height: 1.4;
+}
+
+.countdown-timer.text-danger {
+    animation: urgent-pulse 1s infinite;
+}
+
+.countdown-timer.text-warning {
+    animation: warning-pulse 1.5s infinite;
+}
+
+.countdown-timer.text-success {
+    animation: success-pulse 2s infinite;
+}
+
+.countdown-timer.text-info {
+    animation: info-pulse 2s infinite;
+}
+
+.countdown-timer.text-muted {
+    animation: muted-pulse 3s infinite;
+}
+
+@keyframes pulse-glow {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.8; }
+}
+
+@keyframes urgent-pulse {
+    0%, 100% { 
+        opacity: 1; 
+        transform: scale(1);
+    }
+    50% { 
+        opacity: 0.7; 
+        transform: scale(1.05);
+    }
+}
+
+@keyframes warning-pulse {
+    0%, 100% { 
+        opacity: 1; 
+        text-shadow: 0 0 5px currentColor;
+    }
+    50% { 
+        opacity: 0.8; 
+        text-shadow: 0 0 10px currentColor;
+    }
+}
+
+@keyframes success-pulse {
+    0%, 100% { 
+        opacity: 1; 
+        text-shadow: 0 0 5px currentColor;
+    }
+    50% { 
+        opacity: 0.9; 
+        text-shadow: 0 0 15px currentColor;
+    }
+}
+
+@keyframes info-pulse {
+    0%, 100% { 
+        opacity: 1; 
+        text-shadow: 0 0 3px currentColor;
+    }
+    50% { 
+        opacity: 0.85; 
+        text-shadow: 0 0 8px currentColor;
+    }
+}
+
+@keyframes muted-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.7; }
+}
+
+/* Competition status badge animations */
+.badge.bg-success {
+    animation: success-badge-pulse 2s infinite;
+}
+
+.badge.bg-warning {
+    animation: warning-badge-pulse 1.5s infinite;
+}
+
+@keyframes success-badge-pulse {
+    0%, 100% { 
+        box-shadow: 0 0 5px rgba(40, 167, 69, 0.5);
+    }
+    50% { 
+        box-shadow: 0 0 15px rgba(40, 167, 69, 0.8);
+    }
+}
+
+@keyframes warning-badge-pulse {
+    0%, 100% { 
+        box-shadow: 0 0 5px rgba(255, 193, 7, 0.5);
+    }
+    50% { 
+        box-shadow: 0 0 15px rgba(255, 193, 7, 0.8);
+    }
+}
+</style>
+{% endblock %}

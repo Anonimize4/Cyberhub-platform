@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+{% load form_filters %}
+
+{% block title %}Training Programs - Cyberhub{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-12 mb-4">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="neon-text mb-0">
+                        <i class="fas fa-graduation-cap me-2"></i>Training Programs
+                    </h1>
+                    <p class="text-secondary mb-0">Enhance your cybersecurity skills with our training programs</p>
+                </div>
+                {% if user.is_staff %}
+                <a href="#" class="btn btn-cyber">
+                    <i class="fas fa-plus me-2"></i>Create Program
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        {% for program in programs %}
+        <div class="col-lg-6 mb-4">
+            <div class="card h-100 slide-in-left" data-animation-delay="{{ forloop.counter0|mul:150 }}ms">
+                <div class="card-header">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <h5 class="card-title text-primary">{{ program.title }}</h5>
+                            <small class="text-secondary">
+                                <i class="fas fa-user-tie me-1"></i>{{ program.instructor.get_full_name }}
+                            </small>
+                        </div>
+                        {% if program.id in user_enrollments %}
+                        <span class="badge bg-success">Enrolled</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="card-body">
+                    <p class="text-secondary mb-3">{{ program.description }}</p>
+
+                    <div class="row mb-3">
+                        <div class="col-6">
+                            <small class="text-muted">Duration</small>
+                            <p class="mb-0 text-info">
+                                {{ program.start_date|date:"M d" }} - {{ program.end_date|date:"M d, Y" }}
+                            </p>
+                        </div>
+                        <div class="col-6">
+                            <small class="text-muted">Capacity</small>
+                            <p class="mb-0 text-warning">
+                                {{ program.enrollments.count }}/{{ program.max_participants|default:"Unlimited" }}
+                            </p>
+                        </div>
+                    </div>
+
+                    {% if program.prerequisites %}
+                    <div class="mb-3">
+                        <small class="text-muted">Prerequisites:</small>
+                        <p class="mb-0 text-secondary">{{ program.prerequisites }}</p>
+                    </div>
+                    {% endif %}
+
+                    {% if program.materials_url %}
+                    <div class="mb-3">
+                        <small class="text-muted">
+                            <i class="fas fa-link me-1"></i>
+                            <a href="{{ program.materials_url }}" target="_blank" class="text-info">Course Materials</a>
+                        </small>
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="card-footer">
+                    {% if user.is_authenticated %}
+                        {% if program.id in user_enrollments %}
+                        <button class="btn btn-success btn-sm w-100" disabled>
+                            <i class="fas fa-check me-1"></i>Already Enrolled
+                        </button>
+                        {% else %}
+                        <a href="{% url 'enroll_training' program.id %}" class="btn btn-cyber btn-sm w-100">
+                            <i class="fas fa-user-plus me-1"></i>Enroll Now
+                        </a>
+                        {% endif %}
+                    {% else %}
+                    <a href="{% url 'login' %}" class="btn btn-outline-primary btn-sm w-100">
+                        <i class="fas fa-sign-in-alt me-1"></i>Login to Enroll
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body text-center py-5">
+                    <i class="fas fa-graduation-cap fa-3x text-secondary mb-3"></i>
+                    <h4 class="text-muted">No Training Programs Available</h4>
+                    <p class="text-secondary">Check back soon for new training opportunities.</p>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    {% if user_enrollments %}
+    <div class="row mt-5">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title neon-text">
+                        <i class="fas fa-book me-2"></i>My Enrollments
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        You are enrolled in {{ user_enrollments|length }} training program(s). Track your progress in the admin dashboard.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

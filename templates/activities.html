@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+
+{% block title %}Activities & Events - Cyberhub{% endblock %}
+
+{% block content %}
+<section class="hero-section" style="min-height: 30vh;">
+    <div class="hero-content">
+        <h1 class="hero-title">Activities & Events</h1>
+        <p class="hero-subtitle">Join our cybersecurity workshops, competitions, and community events</p>
+    </div>
+</section>
+
+<div class="container mt-5">
+    <div class="row">
+        {% for event in events %}
+        <div class="col-md-6 mb-4">
+            <div class="card h-100 slide-in-left">
+                <div class="card-header">
+                    <h5 class="mb-0 text-primary">{{ event.title }}</h5>
+                </div>
+                <div class="card-body">
+                    <p class="text-secondary mb-3">{{ event.description|truncatechars:200 }}</p>
+                    <div class="row">
+                        <div class="col-6">
+                            <small class="text-muted">Date & Time</small>
+                            <p class="mb-1 text-info">{{ event.date|date:"M d, Y H:i" }}</p>
+                        </div>
+                        <div class="col-6">
+                            <small class="text-muted">Location</small>
+                            <p class="mb-1 text-warning">{{ event.location|default:"TBD" }}</p>
+                        </div>
+                    </div>
+                    <div class="mt-2">
+                        <span class="badge bg-secondary">{{ event.get_category_display }}</span>
+                        {% if event.virtual_link %}
+                        <span class="badge bg-info">Virtual</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="card-footer">
+                    {% if user.is_authenticated %}
+                        {% if event.id in user_registrations %}
+                        <button class="btn btn-success btn-sm w-100" disabled>
+                            <i class="fas fa-check me-2"></i>Registered
+                        </button>
+                        {% elif event.is_registration_open %}
+                        <a href="{% url 'register_for_event' event.id %}" class="btn btn-primary btn-sm w-100">
+                            <i class="fas fa-user-plus me-2"></i>Register
+                        </a>
+                        {% else %}
+                        <button class="btn btn-secondary btn-sm w-100" disabled>
+                            <i class="fas fa-clock me-2"></i>Registration Closed
+                        </button>
+                        {% endif %}
+                    {% else %}
+                    <a href="{% url 'login' %}" class="btn btn-outline-primary btn-sm w-100">
+                        <i class="fas fa-sign-in-alt me-2"></i>Login to Register
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="card text-center">
+                <div class="card-body py-5">
+                    <i class="fas fa-calendar-times fa-3x text-secondary mb-3"></i>
+                    <h4>No Upcoming Events</h4>
+                    <p class="text-muted">Check back soon for new cybersecurity events and workshops!</p>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    {% if user.is_staff or user.member.membership_type == 'admin' %}
+    <div class="text-center mt-4">
+        <a href="{% url 'create_event' %}" class="btn btn-success btn-lg">
+            <i class="fas fa-plus me-2"></i>Create New Event
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ event.title }} - Cyberhub{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <div class="card slide-in-left">
+                <div class="card-header">
+                    <h3 class="card-title neon-text">{{ event.title }}</h3>
+                    <small class="text-secondary">
+                        <i class="fas fa-tag me-1"></i>{{ event.category|title }} •
+                        <i class="fas fa-calendar me-1"></i>{{ event.date|date:"F d, Y" }} •
+                        <i class="fas fa-clock me-1"></i>{{ event.date|date:"H:i" }}
+                    </small>
+                </div>
+                <div class="card-body">
+                    <p class="lead text-secondary mb-4">{{ event.description }}</p>
+
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h5 class="text-primary"><i class="fas fa-map-marker-alt me-2"></i>Location</h5>
+                            <p class="text-secondary">{{ event.location|default:"Virtual Event" }}</p>
+                            {% if event.virtual_link %}
+                            <a href="{{ event.virtual_link }}" target="_blank" class="btn btn-outline-primary btn-sm">
+                                <i class="fas fa-external-link-alt me-1"></i>Join Virtual Event
+                            </a>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <h5 class="text-primary"><i class="fas fa-users me-2"></i>Capacity</h5>
+                            <p class="text-secondary">
+                                {% if event.max_participants %}
+                                    {{ event.max_participants }} participants maximum
+                                {% else %}
+                                    Unlimited participants
+                                {% endif %}
+                            </p>
+                        </div>
+                    </div>
+
+                    {% if event.end_date %}
+                    <div class="mb-4">
+                        <h5 class="text-primary"><i class="fas fa-hourglass-half me-2"></i>Duration</h5>
+                        <p class="text-secondary">
+                            From {{ event.date|date:"F d, Y H:i" }} to {{ event.end_date|date:"F d, Y H:i" }}
+                        </p>
+                    </div>
+                    {% endif %}
+
+                    {% if event.registration_deadline %}
+                    <div class="mb-4">
+                        <h5 class="text-primary"><i class="fas fa-calendar-check me-2"></i>Registration Deadline</h5>
+                        <p class="text-secondary">{{ event.registration_deadline|date:"F d, Y H:i" }}</p>
+                        {% if event.is_registration_open %}
+                        <span class="badge bg-success">Registration Open</span>
+                        {% else %}
+                        <span class="badge bg-danger">Registration Closed</span>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+
+                    <div class="d-flex gap-3">
+                        {% if can_register %}
+                        <a href="{% url 'register_for_event' event.id %}" class="btn btn-cyber">
+                            <i class="fas fa-user-plus me-2"></i>Register for Event
+                        </a>
+                        {% elif is_registered %}
+                        <button class="btn btn-success" disabled>
+                            <i class="fas fa-check me-2"></i>Already Registered
+                        </button>
+                        {% else %}
+                        <button class="btn btn-secondary" disabled>
+                            <i class="fas fa-times me-2"></i>Registration Closed
+                        </button>
+                        {% endif %}
+
+                        <a href="{% url 'activities' %}" class="btn btn-outline-primary">
+                            <i class="fas fa-arrow-left me-2"></i>Back to Events
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

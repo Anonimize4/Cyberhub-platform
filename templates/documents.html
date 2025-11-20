@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+{% load form_filters %}
+
+{% block title %}Documents - Cyberhub{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-12 mb-4">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="neon-text mb-0">
+                        <i class="fas fa-file-alt me-2"></i>Documents
+                    </h1>
+                    <p class="text-secondary mb-0">Access research papers, manuals, and resources</p>
+                </div>
+                {% if user.is_staff %}
+                <a href="#" class="btn btn-cyber">
+                    <i class="fas fa-upload me-2"></i>Upload Document
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <form method="get" class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Document Type</label>
+                            <select name="type" class="form-select">
+                                <option value="">All Types</option>
+                                <option value="research">Research Paper</option>
+                                <option value="presentation">Presentation</option>
+                                <option value="manual">Manual/Guide</option>
+                                <option value="certificate">Certificate</option>
+                                <option value="report">Report</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Search</label>
+                            <input type="text" name="q" class="form-control" placeholder="Search documents...">
+                        </div>
+                        <div class="col-md-2 d-flex align-items-end">
+                            <button type="submit" class="btn btn-cyber w-100">
+                                <i class="fas fa-search me-1"></i>Search
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        {% for document in documents %}
+        <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card h-100 slide-in-left" data-animation-delay="{{ forloop.counter0|mul:100 }}ms">
+                <div class="card-header">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <h6 class="card-title text-primary">{{ document.title }}</h6>
+                            <small class="text-secondary">{{ document.get_document_type_display }}</small>
+                        </div>
+                        {% if document.is_public %}
+                        <span class="badge bg-success">Public</span>
+                        {% else %}
+                        <span class="badge bg-warning">Private</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="card-body">
+                    {% if document.description %}
+                    <p class="text-secondary small mb-2">{{ document.description|truncatechars:100 }}</p>
+                    {% endif %}
+
+                    {% if document.tags %}
+                    <div class="mb-2">
+                        {% for tag in document.tags|split:"," %}
+                        <span class="badge bg-secondary me-1">{{ tag|strip }}</span>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    <div class="text-muted small">
+                        <i class="fas fa-file me-1"></i>{{ document.file.name|slice:"-20:" }}
+                        <br>
+                        <i class="fas fa-user me-1"></i>{{ document.uploaded_by.get_full_name }}
+                        <br>
+                        <i class="fas fa-calendar me-1"></i>{{ document.uploaded_at|date:"M d, Y" }}
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <div class="d-flex gap-2">
+                        <a href="{{ document.file.url }}" target="_blank" class="btn btn-cyber btn-sm flex-fill">
+                            <i class="fas fa-download me-1"></i>Download
+                        </a>
+                        {% if user.is_staff or user == document.uploaded_by %}
+                        <button class="btn btn-outline-danger btn-sm">
+                            <i class="fas fa-trash me-1"></i>Delete
+                        </button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body text-center py-5">
+                    <i class="fas fa-file-alt fa-3x text-secondary mb-3"></i>
+                    <h4 class="text-muted">No Documents Found</h4>
+                    <p class="text-secondary">No documents match your search criteria.</p>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

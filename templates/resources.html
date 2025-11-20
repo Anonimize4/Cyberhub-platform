@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+{% load form_filters %}
+
+{% block title %}Resources - Cyberhub{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-12 mb-4">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="neon-text mb-0">
+                        <i class="fas fa-tools me-2"></i>Resources
+                    </h1>
+                    <p class="text-secondary mb-0">Access cybersecurity tools and equipment</p>
+                </div>
+                {% if user.is_staff %}
+                <a href="#" class="btn btn-cyber">
+                    <i class="fas fa-plus me-2"></i>Add Resource
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        {% for resource in resources %}
+        <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card h-100 slide-in-left" data-animation-delay="{{ forloop.counter0 }}00">
+                <div class="card-header">
+                    <h5 class="card-title text-primary">
+                        <i class="fas fa-cube me-2"></i>{{ resource.name }}
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <p class="text-secondary mb-3">{{ resource.description }}</p>
+
+                    <div class="row text-center mb-3">
+                        <div class="col-6">
+                            <small class="text-muted">Available</small>
+                            <p class="mb-0 text-success">{{ resource.available_quantity }}/{{ resource.quantity }}</p>
+                        </div>
+                        <div class="col-6">
+                            <small class="text-muted">Category</small>
+                            <p class="mb-0 text-info">{{ resource.get_category_display }}</p>
+                        </div>
+                    </div>
+
+                    {% if resource.estimated_cost %}
+                    <div class="mb-3">
+                        <small class="text-muted">Estimated Cost: </small>
+                        <span class="text-warning">{{ resource.estimated_cost }} ETB</span>
+                    </div>
+                    {% endif %}
+
+                    {% if resource.location %}
+                    <div class="mb-3">
+                        <small class="text-muted">
+                            <i class="fas fa-map-marker-alt me-1"></i>{{ resource.location }}
+                        </small>
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="card-footer">
+                    {% if resource.is_available and resource.available_quantity > 0 %}
+                        {% if user.is_authenticated %}
+                            {% if resource.id in user_bookings %}
+                            <button class="btn btn-warning btn-sm w-100" disabled>
+                                <i class="fas fa-clock me-1"></i>Already Booked
+                            </button>
+                            {% else %}
+                            <a href="{% url 'book_resource' resource.id %}" class="btn btn-cyber btn-sm w-100">
+                                <i class="fas fa-calendar-plus me-1"></i>Book Now
+                            </a>
+                            {% endif %}
+                        {% else %}
+                        <a href="{% url 'login' %}" class="btn btn-outline-primary btn-sm w-100">
+                            <i class="fas fa-sign-in-alt me-1"></i>Login to Book
+                        </a>
+                        {% endif %}
+                    {% else %}
+                    <button class="btn btn-secondary btn-sm w-100" disabled>
+                        <i class="fas fa-times me-1"></i>Not Available
+                    </button>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body text-center py-5">
+                    <i class="fas fa-tools fa-3x text-secondary mb-3"></i>
+                    <h4 class="text-muted">No Resources Available</h4>
+                    <p class="text-secondary">Check back later for new resources and tools.</p>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    {% if user_bookings %}
+    <div class="row mt-5">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title neon-text">
+                        <i class="fas fa-calendar-check me-2"></i>My Bookings
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        You have {{ user_bookings|length }} active resource booking(s). Visit the admin dashboard to manage them.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

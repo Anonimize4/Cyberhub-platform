@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Forum Categories - Admin{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h3 class="card-title"><i class="fas fa-comments me-2"></i>Forum Categories</h3>
+                    <a href="{% url 'create_forum_category' %}" class="btn btn-success">
+                        <i class="fas fa-plus me-2"></i>Add Category
+                    </a>
+                </div>
+                <div class="card-body">
+                    {% if categories %}
+                        <div class="table-responsive">
+                            <table class="table table-dark">
+                                <thead>
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Description</th>
+                                        <th>Order</th>
+                                        <th>Topics</th>
+                                        <th>Active</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for category in categories %}
+                                    <tr>
+                                        <td>{{ category.name }}</td>
+                                        <td>{{ category.description|truncatechars:50 }}</td>
+                                        <td>{{ category.order }}</td>
+                                        <td>{{ category.topics.count }}</td>
+                                        <td>
+                                            <span class="badge bg-{% if category.is_active %}success{% else %}secondary{% endif %}">
+                                                {% if category.is_active %}Active{% else %}Inactive{% endif %}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <p class="text-secondary">No forum categories yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

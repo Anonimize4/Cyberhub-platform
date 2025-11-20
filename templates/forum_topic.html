@@ -1,0 +1,187 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ topic.title }} - Forum{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-12 mb-4">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item">
+                        <a href="{% url 'forum_home' %}" class="text-decoration-none">
+                            <i class="fas fa-home me-1"></i>Forum
+                        </a>
+                    </li>
+                    <li class="breadcrumb-item">
+                        <a href="{% url 'forum_category' topic.category.id %}" class="text-decoration-none">
+                            {{ topic.category.name }}
+                        </a>
+                    </li>
+                    <li class="breadcrumb-item active" aria-current="page">{{ topic.title }}</li>
+                </ol>
+            </nav>
+
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <h1 class="neon-text mb-2">
+                        {% if topic.is_pinned %}
+                        <i class="fas fa-thumbtack text-warning me-2"></i>
+                        {% endif %}
+                        {{ topic.title }}
+                        {% if topic.is_locked %}
+                        <i class="fas fa-lock text-secondary ms-2"></i>
+                        {% endif %}
+                    </h1>
+                    <p class="text-secondary mb-0">
+                        Started by <strong>{{ topic.author.get_full_name }}</strong> on {{ topic.created_at|date:"F d, Y" }}
+                        • {{ topic.views }} views • {{ replies|length }} replies
+                    </p>
+                </div>
+                {% if user.is_authenticated and not topic.is_locked %}
+                <button class="btn btn-cyber" data-bs-toggle="collapse" data-bs-target="#replyForm">
+                    <i class="fas fa-reply me-2"></i>Reply
+                </button>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Original Post -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <div class="d-flex align-items-center">
+                        <div class="profile-avatar me-3" style="width: 40px; height: 40px; background: linear-gradient(45deg, var(--primary-color), var(--secondary-color)); color: white; display: flex; align-items: center; justify-content: center; font-size: 1rem; border-radius: 50%;">
+                            {{ topic.author.first_name|first|upper }}{{ topic.author.last_name|first|upper }}
+                        </div>
+                        <div>
+                            <h6 class="mb-0 text-primary">{{ topic.author.get_full_name }}</h6>
+                            <small class="text-muted">{{ topic.created_at|timesince }} ago</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="forum-content">{{ topic.content|linebreaks }}</div>
+                </div>
+                <div class="card-footer">
+                    <small class="text-muted">
+                        Last edited {{ topic.updated_at|timesince }} ago
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Replies -->
+    {% for reply in replies %}
+    <div class="row mb-3">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <div class="d-flex align-items-center">
+                        <div class="profile-avatar me-3" style="width: 35px; height: 35px; background: linear-gradient(45deg, var(--secondary-color), var(--accent-color)); color: white; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; border-radius: 50%;">
+                            {{ reply.author.first_name|first|upper }}{{ reply.author.last_name|first|upper }}
+                        </div>
+                        <div>
+                            <h6 class="mb-0 text-info">{{ reply.author.get_full_name }}</h6>
+                            <small class="text-muted">{{ reply.created_at|timesince }} ago</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="forum-content">{{ reply.content|linebreaks }}</div>
+                </div>
+                {% if reply.updated_at != reply.created_at %}
+                <div class="card-footer">
+                    <small class="text-muted">
+                        Edited {{ reply.updated_at|timesince }} ago
+                    </small>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+
+    <!-- Reply Form -->
+    {% if user.is_authenticated and not topic.is_locked %}
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title text-primary">
+                        <i class="fas fa-reply me-2"></i>Post a Reply
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label class="form-label">Your Reply</label>
+                            {{ form.content }}
+                            {% if form.content.errors %}
+                            <div class="text-danger mt-1">{{ form.content.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        <button type="submit" class="btn btn-cyber">
+                            <i class="fas fa-paper-plane me-2"></i>Post Reply
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% elif topic.is_locked %}
+    <div class="row">
+        <div class="col-12">
+            <div class="alert alert-warning">
+                <i class="fas fa-lock me-2"></i>This topic is locked and no longer accepts new replies.
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="row">
+        <div class="col-12">
+            <div class="alert alert-info">
+                <i class="fas fa-sign-in-alt me-2"></i>
+                <a href="{% url 'login' %}" class="alert-link">Login</a> to participate in this discussion.
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+.forum-content {
+    line-height: 1.6;
+}
+
+.forum-content p {
+    margin-bottom: 1rem;
+}
+
+.forum-content pre {
+    background: rgba(0, 0, 0, 0.1);
+    padding: 1rem;
+    border-radius: 5px;
+    overflow-x: auto;
+}
+
+.forum-content code {
+    background: rgba(0, 255, 136, 0.1);
+    padding: 0.2rem 0.4rem;
+    border-radius: 3px;
+    font-family: 'JetBrains Mono', monospace;
+}
+
+.forum-content blockquote {
+    border-left: 4px solid var(--primary-color);
+    padding-left: 1rem;
+    margin-left: 0;
+    font-style: italic;
+    color: var(--text-secondary);
+}
+</style>
+{% endblock %}

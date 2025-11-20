@@ -1,0 +1,194 @@
+{% extends 'base.html' %}
+{% load form_filters %}
+
+{% block title %}{{ content.title }} - Community Content{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <!-- Content Article -->
+            <article class="card mb-4">
+                <div class="card-header">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <div class="mb-2">
+                                {% if content.content_type == 'writeup' %}
+                                <span class="badge bg-primary me-2">{{ content.get_content_type_display }}</span>
+                                {% elif content.content_type == 'tutorial' %}
+                                <span class="badge bg-success me-2">{{ content.get_content_type_display }}</span>
+                                {% elif content.content_type == 'article' %}
+                                <span class="badge bg-info me-2">{{ content.get_content_type_display }}</span>
+                                {% elif content.content_type == 'tool' %}
+                                <span class="badge bg-warning me-2">{{ content.get_content_type_display }}</span>
+                                {% elif content.content_type == 'research' %}
+                                <span class="badge bg-secondary me-2">{{ content.get_content_type_display }}</span>
+                                {% else %}
+                                <span class="badge bg-dark me-2">{{ content.get_content_type_display }}</span>
+                                {% endif %}
+                                <small class="text-muted">
+                                    <i class="fas fa-eye me-1"></i>{{ content.views }} views
+                                </small>
+                            </div>
+                            <h1 class="neon-text mb-2">{{ content.title }}</h1>
+                            <div class="text-secondary mb-2">
+                                <i class="fas fa-user me-2"></i>{{ content.author.get_full_name }}
+                                <i class="fas fa-calendar ms-3 me-2"></i>{{ content.created_at|date:"F d, Y" }}
+                                {% if content.tags %}
+                                <i class="fas fa-tags ms-3 me-2"></i>
+                                {% for tag in content.tags|split:"," %}
+                                <span class="badge bg-secondary me-1">{{ tag|strip }}</span>
+                                {% endfor %}
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% if user == content.author or user.is_staff %}
+                        <div class="dropdown">
+                            <button class="btn btn-outline-secondary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                                <i class="fas fa-ellipsis-v"></i>
+                            </button>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="#"><i class="fas fa-edit me-2"></i>Edit</a></li>
+                                <li><a class="dropdown-item text-danger" href="#"><i class="fas fa-trash me-2"></i>Delete</a></li>
+                            </ul>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="card-body">
+                    {% if content.description %}
+                    <div class="lead text-secondary mb-4">{{ content.description }}</div>
+                    {% endif %}
+
+                    <div class="content-body">{{ content.content|safe }}</div>
+
+                    {% if content.file %}
+                    <div class="mt-4 p-3 bg-light rounded">
+                        <h6><i class="fas fa-paperclip me-2"></i>Attachment</h6>
+                        <a href="{{ content.file.url }}" target="_blank" class="btn btn-outline-primary btn-sm">
+                            <i class="fas fa-download me-2"></i>Download {{ content.file.name|slice:"-1:"|split:"."|last|upper }}
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="card-footer">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <button id="like-btn" class="btn btn-outline-danger btn-sm me-2" data-content-id="{{ content.id }}">
+                                <i class="fas fa-heart{% if not user_liked %} me-1{% endif %}"></i>
+                                {% if user_liked %}Liked{% else %}{{ content.like_count }}{% endif %}
+                            </button>
+                            <i class="fas fa-eye me-2"></i>Reading time: ~{{ content.content|length|div:200 }} min
+                        </div>
+                        <div>
+                            <button class="btn btn-outline-primary btn-sm me-2">
+                                <i class="fas fa-share me-1"></i>Share
+                            </button>
+                            <button class="btn btn-outline-success btn-sm">
+                                <i class="fas fa-bookmark me-1"></i>Bookmark
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Author Info -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="profile-avatar me-3" style="width: 60px; height: 60px; background: linear-gradient(45deg, var(--secondary-color), var(--accent-color)); color: white; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; border-radius: 50%;">
+                            {{ content.author.first_name|first|upper }}{{ content.author.last_name|first|upper }}
+                        </div>
+                        <div>
+                            <h5 class="mb-1">{{ content.author.get_full_name }}</h5>
+                            <p class="text-secondary mb-0">Community Contributor</p>
+                            <small class="text-muted">Joined {{ content.author.date_joined|date:"M Y" }}</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('like-btn').addEventListener('click', function() {
+    const contentId = this.getAttribute('data-content-id');
+    const btn = this;
+
+    fetch(`/content/${contentId}/like/`, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+            'Content-Type': 'application/json',
+        },
+    })
+    .then(response => response.json())
+    .then(data => {
+        const icon = btn.querySelector('i');
+        if (data.liked) {
+            icon.className = 'fas fa-heart';
+            btn.innerHTML = '<i class="fas fa-heart"></i> Liked';
+            btn.classList.remove('btn-outline-danger');
+            btn.classList.add('btn-danger');
+        } else {
+            icon.className = 'fas fa-heart me-1';
+            btn.innerHTML = '<i class="fas fa-heart me-1"></i> ' + data.like_count;
+            btn.classList.remove('btn-danger');
+            btn.classList.add('btn-outline-danger');
+        }
+    })
+    .catch(error => console.error('Error:', error));
+});
+</script>
+
+<style>
+.content-body {
+    line-height: 1.8;
+    font-size: 1.1rem;
+}
+
+.content-body h1, .content-body h2, .content-body h3,
+.content-body h4, .content-body h5, .content-body h6 {
+    color: var(--primary-color);
+    margin-top: 2rem;
+    margin-bottom: 1rem;
+}
+
+.content-body p {
+    margin-bottom: 1.5rem;
+}
+
+.content-body img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 8px;
+    margin: 1rem 0;
+}
+
+.content-body blockquote {
+    border-left: 4px solid var(--primary-color);
+    padding-left: 1rem;
+    margin: 1.5rem 0;
+    font-style: italic;
+    color: var(--text-secondary);
+}
+
+.content-body pre {
+    background: rgba(0, 0, 0, 0.1);
+    padding: 1rem;
+    border-radius: 5px;
+    overflow-x: auto;
+    margin: 1rem 0;
+}
+
+.content-body code {
+    background: rgba(0, 255, 136, 0.1);
+    padding: 0.2rem 0.4rem;
+    border-radius: 3px;
+    font-family: 'JetBrains Mono', monospace;
+}
+</style>
+{% endblock %}

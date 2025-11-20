@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+
+{% block title %}Profile - Cyberhub{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5>Edit Profile</h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Student ID</label>
+                                {{ form.student_id }}
+                                {% if form.student_id.errors %}
+                                    <div class="text-danger">{{ form.student_id.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Department</label>
+                                {{ form.department }}
+                                {% if form.department.errors %}
+                                    <div class="text-danger">{{ form.department.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Year of Study</label>
+                                {{ form.year_of_study }}
+                                {% if form.year_of_study.errors %}
+                                    <div class="text-danger">{{ form.year_of_study.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Phone</label>
+                                {{ form.phone }}
+                                {% if form.phone.errors %}
+                                    <div class="text-danger">{{ form.phone.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Skills</label>
+                        {{ form.skills }}
+                        {% if form.skills.errors %}
+                            <div class="text-danger">{{ form.skills.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Bio</label>
+                        {{ form.bio }}
+                        {% if form.bio.errors %}
+                            <div class="text-danger">{{ form.bio.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    <button type="submit" class="btn btn-primary">Update Profile</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5>Profile Information</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Name:</strong> {{ member.user.get_full_name }}</p>
+                <p><strong>Username:</strong> {{ member.user.username }}</p>
+                <p><strong>Email:</strong> {{ member.user.email }}</p>
+                <p><strong>Membership Type:</strong> {{ member.get_membership_type_display }}</p>
+                <p><strong>Joined:</strong> {{ member.joined_date|date:"M d, Y" }}</p>
+                {% if member.membership_fee_paid %}
+                <p><strong>Membership Status:</strong> <span class="badge bg-success">Paid</span></p>
+                {% else %}
+                <p><strong>Membership Status:</strong> <span class="badge bg-warning">Pending Payment</span></p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

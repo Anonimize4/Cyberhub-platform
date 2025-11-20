@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+
+{% block title %}Knowledge Base - Cyberhub{% endblock %}
+
+{% block content %}
+<section class="hero-section" style="min-height: 30vh;">
+    <div class="hero-content">
+        <h1 class="hero-title">Knowledge Base</h1>
+        <p class="hero-subtitle">Learn from expert cybersecurity insights, tutorials, and industry updates</p>
+    </div>
+</section>
+
+<div class="container mt-5">
+    <div class="row">
+        {% for post in posts %}
+        <div class="col-md-6 mb-4">
+            <div class="card h-100 slide-in-left">
+                <div class="card-body">
+                    <h5 class="card-title text-primary">{{ post.title }}</h5>
+                    <p class="card-text text-secondary">{{ post.excerpt|truncatechars:150 }}</p>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <small class="text-muted">
+                            <i class="fas fa-user me-1"></i>{{ post.author.get_full_name }}
+                        </small>
+                        <small class="text-muted">
+                            <i class="fas fa-calendar me-1"></i>{{ post.published_at|date:"M d, Y" }}
+                        </small>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <a href="{% url 'blog_post_detail' post.slug %}" class="btn btn-primary btn-sm">
+                        <i class="fas fa-book-open me-2"></i>Read More
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="card text-center">
+                <div class="card-body py-5">
+                    <i class="fas fa-book fa-3x text-secondary mb-3"></i>
+                    <h4>No Blog Posts</h4>
+                    <p class="text-muted">Blog posts will be available soon!</p>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    {% if user.is_staff or user.member.membership_type == 'admin' %}
+    <div class="text-center mt-4">
+        <a href="{% url 'create_blog_post' %}" class="btn btn-success btn-lg">
+            <i class="fas fa-plus me-2"></i>Write New Article
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

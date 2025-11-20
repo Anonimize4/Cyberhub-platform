@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% load form_filters %}
+
+{% block title %}Community Content - Cyberhub{% endblock %}
+
+{% block content %}
+<section class="hero-section" style="min-height: 30vh;">
+    <div class="hero-content">
+        <h1 class="hero-title">Community Content</h1>
+        <p class="hero-subtitle">Share and learn from CTF writeups, tutorials, tools, and research by our community members</p>
+    </div>
+</section>
+
+<div class="container mt-5">
+    <div class="row">
+        {% for content in contents %}
+        <div class="col-md-6 mb-4">
+            <div class="card h-100 slide-in-left">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        {% if content.content_type == 'writeup' %}
+                        <span class="badge bg-primary">{{ content.get_content_type_display }}</span>
+                        {% elif content.content_type == 'tutorial' %}
+                        <span class="badge bg-success">{{ content.get_content_type_display }}</span>
+                        {% elif content.content_type == 'article' %}
+                        <span class="badge bg-info">{{ content.get_content_type_display }}</span>
+                        {% elif content.content_type == 'tool' %}
+                        <span class="badge bg-warning">{{ content.get_content_type_display }}</span>
+                        {% elif content.content_type == 'research' %}
+                        <span class="badge bg-secondary">{{ content.get_content_type_display }}</span>
+                        {% else %}
+                        <span class="badge bg-dark">{{ content.get_content_type_display }}</span>
+                        {% endif %}
+                        <small class="text-muted">
+                            <i class="fas fa-eye me-1"></i>{{ content.views }}
+                        </small>
+                    </div>
+                    <h5 class="card-title text-primary">{{ content.title }}</h5>
+                    <p class="card-text text-secondary">{{ content.description|truncatechars:150 }}</p>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <small class="text-muted">
+                            <i class="fas fa-user me-1"></i>{{ content.author.get_full_name }}
+                        </small>
+                        <small class="text-muted">
+                            <i class="fas fa-calendar me-1"></i>{{ content.created_at|date:"M d, Y" }}
+                        </small>
+                    </div>
+                    {% if content.tags %}
+                    <div class="mt-2">
+                        {% for tag in content.tags|split:"," %}
+                        <span class="badge bg-light text-dark me-1">{{ tag|strip }}</span>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="card-footer">
+                    <a href="{% url 'user_content_detail' content.slug %}" class="btn btn-primary btn-sm">
+                        <i class="fas fa-book-open me-2"></i>Read More
+                    </a>
+                    <span class="ms-2">
+                        <i class="fas fa-heart text-danger"></i> {{ content.like_count }}
+                    </span>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="card text-center">
+                <div class="card-body py-5">
+                    <i class="fas fa-users fa-3x text-secondary mb-3"></i>
+                    <h4>No Community Content</h4>
+                    <p class="text-muted">Be the first to share your knowledge!</p>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    {% if user.is_authenticated %}
+    <div class="text-center mt-4">
+        <a href="{% url 'create_user_content' %}" class="btn btn-cyber btn-lg">
+            <i class="fas fa-plus me-2"></i>Share Your Knowledge
+        </a>
+    </div>
+    {% else %}
+    <div class="text-center mt-4">
+        <div class="alert alert-info">
+            <i class="fas fa-sign-in-alt me-2"></i>
+            <a href="{% url 'login' %}" class="alert-link">Login</a> to share your knowledge and contribute to the community!
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

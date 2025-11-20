@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+
+{% block title %}Add Transaction - Admin{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title text-primary mb-0">
+                        <i class="fas fa-plus me-2"></i>Add Financial Transaction
+                    </h2>
+                </div>
+                <div class="card-body">
+                    <p class="text-secondary mb-4">
+                        Record a new income or expense transaction.
+                    </p>
+
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+
+                        <div class="row">
+                            <div class="col-md-8 mb-3">
+                                <label for="{{ form.title.id_for_label }}" class="form-label">Title *</label>
+                                {{ form.title }}
+                                {% if form.title.errors %}
+                                    <div class="text-danger mt-1">{{ form.title.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+
+                            <div class="col-md-4 mb-3">
+                                <label for="{{ form.transaction_type.id_for_label }}" class="form-label">Type *</label>
+                                {{ form.transaction_type }}
+                                {% if form.transaction_type.errors %}
+                                    <div class="text-danger mt-1">{{ form.transaction_type.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.description.id_for_label }}" class="form-label">Description</label>
+                            {{ form.description }}
+                            {% if form.description.errors %}
+                                <div class="text-danger mt-1">{{ form.description.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.amount.id_for_label }}" class="form-label">Amount *</label>
+                                {{ form.amount }}
+                                {% if form.amount.errors %}
+                                    <div class="text-danger mt-1">{{ form.amount.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.date.id_for_label }}" class="form-label">Date *</label>
+                                {{ form.date }}
+                                {% if form.date.errors %}
+                                    <div class="text-danger mt-1">{{ form.date.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.member.id_for_label }}" class="form-label">Related Member</label>
+                                {{ form.member }}
+                                {% if form.member.errors %}
+                                    <div class="text-danger mt-1">{{ form.member.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.event.id_for_label }}" class="form-label">Related Event</label>
+                                {{ form.event }}
+                                {% if form.event.errors %}
+                                    <div class="text-danger mt-1">{{ form.event.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.receipt.id_for_label }}" class="form-label">Receipt</label>
+                            {{ form.receipt }}
+                            {% if form.receipt.errors %}
+                                <div class="text-danger mt-1">{{ form.receipt.errors.0 }}</div>
+                            {% endif %}
+                            <div class="form-text">Optional receipt file</div>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-cyber">
+                                <i class="fas fa-save me-2"></i>Record Transaction
+                            </button>
+                            <a href="{% url 'manage_finances' %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left me-2"></i>Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

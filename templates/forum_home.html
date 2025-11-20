@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+
+{% block title %}Community Forum - Cyberhub{% endblock %}
+
+{% block content %}
+<section class="hero-section" style="min-height: 30vh;">
+    <div class="hero-content">
+        <h1 class="hero-title">Community Forum</h1>
+        <p class="hero-subtitle">Connect, learn, and share knowledge with fellow cybersecurity enthusiasts</p>
+    </div>
+</section>
+
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            {% for category in categories %}
+            <div class="card mb-4 slide-in-left">
+                <div class="card-header">
+                    <h5 class="mb-0 text-primary">{{ category.name }}</h5>
+                </div>
+                <div class="card-body">
+                    <p class="text-secondary mb-3">{{ category.description }}</p>
+                    <a href="{% url 'forum_category' category.id %}" class="btn btn-primary">
+                        <i class="fas fa-arrow-right me-2"></i>Browse Topics
+                    </a>
+                </div>
+            </div>
+            {% empty %}
+            <div class="card text-center">
+                <div class="card-body py-5">
+                    <i class="fas fa-comments fa-3x text-secondary mb-3"></i>
+                    <h4>No Forum Categories</h4>
+                    <p class="text-muted">Forum categories will be available soon!</p>
+                </div>
+            </div>
+            {% endfor %}
+
+            <div class="text-center mt-4">
+                <a href="{% url 'create_forum_topic' %}" class="btn btn-success btn-lg">
+                    <i class="fas fa-plus me-2"></i>Create New Topic
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

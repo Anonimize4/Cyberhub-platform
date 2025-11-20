@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+{% load form_filters %}
+
+{% block title %}Partnerships - Cyberhub{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-12 mb-4">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="neon-text mb-0">
+                        <i class="fas fa-handshake me-2"></i>Partnerships
+                    </h1>
+                    <p class="text-secondary mb-0">Our valued partners in cybersecurity</p>
+                </div>
+                {% if user.is_staff %}
+                <a href="#" class="btn btn-cyber">
+                    <i class="fas fa-plus me-2"></i>Add Partner
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        {% for partnership in partnerships %}
+        <div class="col-lg-6 mb-4">
+            <div class="card h-100 slide-in-left" data-animation-delay="{{ forloop.counter0|mul:150 }}ms">
+                <div class="card-header">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <h5 class="card-title text-primary">{{ partnership.name }}</h5>
+                            <span class="badge bg-info">{{ partnership.get_organization_type_display }}</span>
+                        </div>
+                        {% if partnership.is_active %}
+                        <span class="badge bg-success">Active</span>
+                        {% else %}
+                        <span class="badge bg-secondary">Inactive</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="card-body">
+                    <p class="text-secondary mb-3">{{ partnership.partnership_details }}</p>
+
+                    <div class="row mb-3">
+                        <div class="col-6">
+                            <small class="text-muted">Contact</small>
+                            <p class="mb-0 text-info">{{ partnership.contact_person }}</p>
+                        </div>
+                        <div class="col-6">
+                            <small class="text-muted">Started</small>
+                            <p class="mb-0 text-warning">{{ partnership.start_date|date:"M Y" }}</p>
+                        </div>
+                    </div>
+
+                    {% if partnership.end_date %}
+                    <div class="mb-3">
+                        <small class="text-muted">Ends: {{ partnership.end_date|date:"M Y" }}</small>
+                    </div>
+                    {% endif %}
+
+                    <div class="mb-3">
+                        <small class="text-muted">Contact Info:</small>
+                        <div class="mt-1">
+                            {% if partnership.email %}
+                            <p class="mb-1">
+                                <i class="fas fa-envelope me-2"></i>{{ partnership.email }}
+                            </p>
+                            {% endif %}
+                            {% if partnership.phone %}
+                            <p class="mb-1">
+                                <i class="fas fa-phone me-2"></i>{{ partnership.phone }}
+                            </p>
+                            {% endif %}
+                            {% if partnership.website %}
+                            <p class="mb-0">
+                                <i class="fas fa-globe me-2"></i>
+                                <a href="{{ partnership.website }}" target="_blank" class="text-info">{{ partnership.website }}</a>
+                            </p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <small class="text-muted">
+                            <i class="fas fa-user me-1"></i>Added by {{ partnership.created_by.get_full_name }}
+                        </small>
+                        <small class="text-muted">
+                            <i class="fas fa-calendar me-1"></i>{{ partnership.created_at|date:"M d, Y" }}
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body text-center py-5">
+                    <i class="fas fa-handshake fa-3x text-secondary mb-3"></i>
+                    <h4 class="text-muted">No Partnerships</h4>
+                    <p class="text-secondary">No partnerships are currently listed.</p>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

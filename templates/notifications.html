@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+
+{% block title %}Notifications - Cyberhub{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <div class="card slide-in-left">
+                <div class="card-header">
+                    <h3 class="card-title neon-text">
+                        <i class="fas fa-bell me-2"></i>Notifications
+                        {% if unread_count > 0 %}
+                        <span class="badge bg-danger ms-2">{{ unread_count }}</span>
+                        {% endif %}
+                    </h3>
+                </div>
+                <div class="card-body">
+                    {% if notifications %}
+                        <div class="list-group list-group-flush">
+                            {% for notification in notifications %}
+                            <div class="list-group-item {% if not notification.is_read %}bg-primary bg-opacity-10 border-primary{% endif %}">
+                                <div class="d-flex w-100 justify-content-between align-items-start">
+                                    <div class="flex-grow-1">
+                                        <h6 class="mb-1 text-primary">
+                                            {% if notification.notification_type == 'event' %}<i class="fas fa-calendar me-2"></i>
+                            {% elif notification.notification_type == 'announcement' %}<i class="fas fa-bullhorn me-2"></i>
+                            {% elif notification.notification_type == 'system' %}<i class="fas fa-cog me-2"></i>
+                            {% else %}<i class="fas fa-bell me-2"></i>{% endif %}
+                                            {{ notification.title }}
+                                        </h6>
+                                        <p class="mb-2 text-secondary">{{ notification.message }}</p>
+                                        <small class="text-muted">
+                                            <i class="fas fa-clock me-1"></i>{{ notification.created_at|timesince }} ago
+                                            {% if notification.event %}
+                                            • <a href="{% url 'event_detail' notification.event.id %}" class="text-info">{{ notification.event.title }}</a>
+                                            {% endif %}
+                                        </small>
+                                    </div>
+                                    <div class="d-flex flex-column gap-2">
+                                        {% if not notification.is_read %}
+                                        <form method="post" class="d-inline">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="notification_id" value="{{ notification.id }}">
+                                            <button type="submit" class="btn btn-sm btn-outline-success">
+                                                <i class="fas fa-check"></i> Mark Read
+                                            </button>
+                                        </form>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-bell-slash fa-3x text-secondary mb-3"></i>
+                            <h4 class="text-muted">No Notifications</h4>
+                            <p class="text-secondary">You don't have any notifications yet.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
